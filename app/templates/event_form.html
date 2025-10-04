@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Registrar evento{% endblock %}
+{% block content %}
+<h1 class="text-xl mb-4">Registrar evento</h1>
+<form method="POST" class="space-y-4 max-w-lg">
+  <input name="title" placeholder="Nombre del evento" class="w-full p-3 rounded bg-slate-900 border border-slate-700" required>
+  <div class="grid grid-cols-2 gap-3">
+    <input id="lat" name="lat" placeholder="Latitud" class="p-3 rounded bg-slate-900 border border-slate-700" required>
+    <input id="lon" name="lon" placeholder="Longitud" class="p-3 rounded bg-slate-900 border border-slate-700" required>
+  </div>
+  <input type="datetime-local" name="datetime_utc" class="w-full p-3 rounded bg-slate-900 border border-slate-700" required>
+  <div class="flex gap-3">
+    <a class="px-3 py-2 bg-slate-800 rounded" href="{{ url_for('events.pick_location') }}" target="_blank">Elegir en mapa</a>
+    <button class="px-4 py-2 bg-blue-600 rounded">Guardar</button>
+  </div>
+  <p class="text-xs text-slate-400">* La hora se guardará como UTC.</p>
+</form>
+<script>
+// Si el usuario abre el picker y vuelve, puedes pegar lat/lon manualmente.
+// (opcional: usar localStorage para traer los valores)
+</script>
+{% endblock %}

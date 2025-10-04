@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Registro{% endblock %}
+{% block content %}
+<h1 class="text-xl mb-4">Crear cuenta</h1>
+<form method="POST" class="space-y-4 max-w-md">
+  <input name="name" placeholder="Nombre" class="w-full p-3 rounded bg-slate-900 border border-slate-700" required>
+  <input name="email" type="email" placeholder="Email" class="w-full p-3 rounded bg-slate-900 border border-slate-700" required>
+  <input name="password" type="password" placeholder="Contraseña" class="w-full p-3 rounded bg-slate-900 border border-slate-700" required>
+  <button class="px-4 py-2 bg-blue-600 rounded hover:bg-blue-500">Crear</button>
+  <a class="ml-2 underline" href="{{ url_for('auth.login') }}">Volver</a>
+</form>
+{% endblock %}

@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Avisos del día{% endblock %}
+{% block content %}
+<h1 class="text-xl mb-2">Avisos del día</h1>
+<p class="text-sm text-slate-400 mb-4">Se actualiza cada 5 minutos (obtiene el último dato disponible de NASA POWER).</p>
+<ul id="notices" class="space-y-2"></ul>
+<script>
+async function loadNotices(){
+  const loc = await fetch("{{ url_for('user.get_location') }}").then(r=>r.json());
+  let lat, lon;
+  if (loc.location){ lat = loc.location.lat; lon = loc.location.lon; }
+  else {
+    const pos = await new Promise((res, rej)=>navigator.geolocation.getCurrentPosition(res, rej));
+    lat = pos.coords.latitude; lon = pos.coords.longitude;
+  }
+  const form = new FormData(); form.append("lat", lat); form.append("lon", lon);
+  const r = await fetch("{{ url_for('weather.weather_current') }}", { method:"POST", body: form });
+  const data = await r.json();
+  const latest = data.parameters;
+  const list = document.getElementById("notices");
+  list.innerHTML = "";
+  const make = (t)=>{ const li = document.createElement("li"); li.className="p-3 border border-slate-800 rounded"; li.textContent=t; return li; }
+  // mensajes simples
+  if (latest.PRECTOT) list.appendChild(make("Posible lluvia en el día."));
+  if (latest.WS10M)   list.appendChild(make("Viento relevante, considera protección."));
+  if (latest.T2M_MAX) list.appendChild(make("Atención al calor en horas pico."));
+  if (!list.children.length) list.appendChild(make("Sin avisos relevantes."));
+}
+loadNotices(); setInterval(loadNotices, 5*60*1000);
+</script>
+{% endblock %}

@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Eventos{% endblock %}
+{% block content %}
+<div class="flex items-center justify-between mb-4">
+  <h1 class="text-xl">Mis eventos</h1>
+  <a class="px-3 py-2 bg-blue-600 rounded" href="{{ url_for('events.new_event') }}">Nuevo evento</a>
+</div>
+{% if events %}
+  <ul class="space-y-2">
+    {% for e in events %}
+    <li class="p-3 border border-slate-800 rounded">
+      <div class="font-semibold">{{ e.title }}</div>
+      <div class="text-sm text-slate-400">{{ e.latitude }}, {{ e.longitude }} | {{ e.datetime_utc.isoformat() }}</div>
+    </li>
+    {% endfor %}
+  </ul>
+{% else %}
+  <p class="text-slate-400">Aún no tienes eventos.</p>
+{% endif %}
+{% endblock %}

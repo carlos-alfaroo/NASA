@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}Inicio{% endblock %}
+{% block content %}
+<h1 id="greeting" class="text-2xl font-semibold mb-2">Buenos días</h1>
+<p id="now" class="text-sm text-slate-400 mb-4"></p>
+
+<div class="grid md:grid-cols-2 gap-4">
+  <div class="p-4 border border-slate-800 rounded">
+    <div class="flex items-center gap-3">
+      <img id="weatherGif" alt="estado" class="h-16 w-16">
+      <div>
+        <div class="text-lg">Estado del clima</div>
+        <div id="state" class="text-slate-300">—</div>
+      </div>
+    </div>
+  </div>
+  <div class="p-4 border border-slate-800 rounded">
+    <div class="text-lg mb-2">Ubicación y temperatura</div>
+    <div id="coords" class="text-slate-300">lat, lon</div>
+    <div id="temp" class="text-slate-300">T2M: — °C</div>
+    <div id="date" class="text-slate-500 text-sm mt-2">—</div>
+  </div>
+</div>
+
+<div class="fixed bottom-4 inset-x-0">
+  <div class="max-w-md mx-auto bg-slate-900/70 backdrop-blur rounded-full px-4 py-2 flex justify-around border border-slate-800">
+    <a href="{{ url_for('events.list_events') }}">Eventos</a>
+    <a href="{{ url_for('weather.daily') }}">Avisos diarios</a>
+  </div>
+</div>
+
+<script>
+(async () => {
+  const loc = await fetch("{{ url_for('user.get_location') }}").then(r=>r.json());
+  let lat, lon;
+  if (loc.location) {
+    lat = loc.location.lat; lon = loc.location.lon;
+  } else {
+    // pedir geolocalización del dispositivo
+    const pos = await new Promise((res, rej) => navigator.geolocation.getCurrentPosition(res, rej));
+    lat = pos.coords.latitude; lon = pos.coords.longitude;
+  }
+
+  const form = new FormData();
+  form.append("lat", lat); form.append("lon", lon);
+  const r = await fetch("{{ url_for('weather.weather_summary') }}", { method:"POST", body: form });
+  const data = await r.json();
+  document.getElementById("greeting").textContent = data.greeting;
+  document.getElementById("coords").textContent = `${lat.toFixed(4)}, ${lon.toFixed(4)}`;
+  document.getElementById("date").textContent = data.date;
+
+  const t = data.latest?.T2M?.value ?? null;
+  document.getElementById("temp").textContent = `T2M: ${t!==null? t.toFixed(1):"—"} °C`;
+  const state = data.state; document.getElementById("state").textContent = state;
+
+  const gif = {
+    "lluvia": "https://media.giphy.com/media/3oEjHCWdU7F4QeS9fC/giphy.gif",
+    "viento": "https://media.giphy.com/media/3ohzdT1G3K8S7x2eKk/giphy.gif",
+    "nublado": "https://media.giphy.com/media/xUNd9HZq1itMkiK652/giphy.gif",
+    "soleado": "https://media.giphy.com/media/l0HU7jj0ivEFyZIA0/giphy.gif",
+    "despejado": "https://media.giphy.com/media/3o6fJ1BM7Z8V2Z2Dvi/giphy.gif"
+  }[state] || "https://media.giphy.com/media/l0HU7jj0ivEFyZIA0/giphy.gif";
+  const img = document.getElementById("weatherGif");
+  img.src = gif; img.alt = state;
+
+  document.getElementById("now").textContent = new Date().toLocaleString();
+})();
+</script>
+{% endblock %}
